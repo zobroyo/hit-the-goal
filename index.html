@@ -1,24 +1,40 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="color-scheme" content="light dark">
+	<meta name="theme-color" content="#eef0e6" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#0f1a13" media="(prefers-color-scheme: dark)">
 	<title>Hit the Goal</title>
-<link rel="stylesheet" href="style.css">
-<script src="fabric.js"></script>
-
-<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
-
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
-
+	<link rel="icon" href="ball.png">
+	<link rel="stylesheet" href="style.css">
 </head>
+<body>
+	<main class="game">
+		<header>
+			<h1 id="hd3" role="status">Hit the Goal</h1>
+			<p>Roll the ball into the hole. Use the buttons, drag on the grass, or press the arrow keys.</p>
+		</header>
 
-<body class="body_background" onload="load_img()">
-	<center>
-		<h3 id="hd3">Hit the Goal</h3>
-		<!--- Create canvas--->
-		<canvas width="1100" height="500" id="myCanvas"></canvas>
-	</center>
+		<div class="stage" id="stage">
+			<div class="course" id="course" role="img" aria-label="Golf course with a ball and a hole">
+				<div class="flag" id="flag" aria-hidden="true"></div>
+				<img class="hole" id="hole" src="golf-h.png" alt="" draggable="false">
+				<img class="ball" id="ball" src="ball.png" alt="" draggable="false">
+			</div>
+		</div>
+
+		<div class="controls">
+			<div class="pad" role="group" aria-label="Move the ball">
+				<button type="button" data-dir="up" aria-label="Up"></button>
+				<button type="button" data-dir="left" aria-label="Left"></button>
+				<button type="button" data-dir="right" aria-label="Right"></button>
+				<button type="button" data-dir="down" aria-label="Down"></button>
+			</div>
+			<button type="button" class="again" id="again">Start over</button>
+		</div>
+	</main>
 	<script src="main.js"></script>
 </body>
 </html>

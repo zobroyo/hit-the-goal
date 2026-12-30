@@ -1,21 +1,192 @@
-.body_background 
-{
-    background-position: center;
-    background-size:contain;
-	background:url(Grass.jpg);
-}
-#myCanvas
-{
-    border-width:10px;
-    border-style:ridge;
-	background-color:forestgreen;
+:root {
+	--card: #eef0e6;
+	--ink: #17301f;
+	--soft: #55685a;
+	--key: #fbfbf4;
+	--edge: #17301f;
+	--flag: #c8361d;
+	--grass-filter: none;
+	color-scheme: light dark;
 }
 
-
-#hd3{
-	display: inline-block;
-	color: red;
-	background-color: aliceblue;
-	font-family: fantasy;
+@media (prefers-color-scheme: dark) {
+	:root {
+		--card: #0f1a13;
+		--ink: #e6ecd9;
+		--soft: #9bab9a;
+		--key: #1c2b20;
+		--edge: #7f9682;
+		--flag: #ee6a4f;
+		--grass-filter: brightness(0.55) saturate(0.85);
+	}
 }
 
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+	background: var(--card);
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	overscroll-behavior: none;
+}
+
+body {
+	margin: 0;
+	height: 100vh;
+	height: 100dvh;
+	overflow: hidden;
+	padding:
+		max(12px, env(safe-area-inset-top))
+		max(14px, env(safe-area-inset-right))
+		max(14px, env(safe-area-inset-bottom))
+		max(14px, env(safe-area-inset-left));
+	color: var(--ink);
+	font: 16px/1.4 "Avenir Next", "Segoe UI", Roboto, system-ui, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.game {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas: "head" "stage" "controls";
+	gap: 12px;
+	height: 100%;
+	max-width: 1180px;
+	margin: 0 auto;
+}
+
+header { grid-area: head; border-bottom: 3px double var(--ink); padding-bottom: 8px; }
+h1 {
+	margin: 0;
+	font: 800 min(6.2vw, 2.4rem)/1.2 "Rockwell", "Roboto Slab", "Zilla Slab", Georgia, serif;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+}
+.won h1 { color: var(--flag); }
+header p { margin: 4px 0 0; color: var(--soft); font-size: 0.92rem; }
+
+.stage {
+	grid-area: stage;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 0;
+	min-width: 0;
+	overflow: hidden;
+}
+
+/* The frame is an outline so it does not change the coordinate space. */
+.course {
+	position: relative;
+	flex: none;
+	overflow: hidden;
+	border-radius: 4px;
+	isolation: isolate;
+	touch-action: none;
+	cursor: grab;
+}
+.course::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: #4c9a22 url("Grass.jpg") center / cover;
+	filter: var(--grass-filter);
+}
+.course::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border: 4px solid var(--edge);
+	border-radius: inherit;
+	pointer-events: none;
+}
+.won .course::after { border-color: var(--flag); }
+
+.hole, .ball { position: absolute; object-fit: contain; pointer-events: none; }
+.ball { filter: drop-shadow(1px 3px 2px rgb(0 0 0 / 0.45)); z-index: 2; }
+.won .ball { transform: scale(0.6); transition: transform 0.25s ease-in; }
+
+.flag {
+	position: absolute;
+	width: 2px;
+	height: 58px;
+	margin-left: -1px;
+	background: #f7f7f2;
+	pointer-events: none;
+	z-index: 1;
+}
+.flag::after {
+	content: "";
+	position: absolute;
+	left: 2px;
+	top: 0;
+	border-style: solid;
+	border-width: 9px 0 9px 24px;
+	border-color: transparent transparent transparent var(--flag);
+}
+
+.controls {
+	grid-area: controls;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+}
+
+.pad {
+	display: grid;
+	grid-template: repeat(2, 56px) / repeat(3, 72px);
+	grid-template-areas: ". up ." "left down right";
+	gap: 6px;
+}
+
+button {
+	font: 700 1rem "Avenir Next", "Segoe UI", Roboto, system-ui, sans-serif;
+	color: var(--ink);
+	background: var(--key);
+	border: 2px solid var(--edge);
+	border-radius: 8px;
+	box-shadow: 0 3px 0 var(--edge);
+	cursor: pointer;
+	touch-action: none;
+}
+button:active { transform: translateY(3px); box-shadow: none; }
+button:focus-visible { outline: 3px solid var(--flag); outline-offset: 2px; }
+
+.pad button { display: grid; place-items: center; padding: 0; }
+.pad button::before {
+	content: "";
+	width: 14px;
+	height: 14px;
+	border: solid currentColor;
+	border-width: 4px 0 0 4px;
+}
+[data-dir="up"] { grid-area: up; }
+[data-dir="down"] { grid-area: down; }
+[data-dir="left"] { grid-area: left; }
+[data-dir="right"] { grid-area: right; }
+[data-dir="up"]::before { transform: translateY(3px) rotate(45deg); }
+[data-dir="down"]::before { transform: translateY(-3px) rotate(225deg); }
+[data-dir="left"]::before { transform: translateX(3px) rotate(-45deg); }
+[data-dir="right"]::before { transform: translateX(-3px) rotate(135deg); }
+
+.again { min-height: 44px; padding: 8px 22px; touch-action: manipulation; }
+
+/* Phones on their side: controls move beside the course. */
+@media (orientation: landscape) and (max-height: 600px) {
+	.game {
+		grid-template-rows: auto minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas: "head head" "stage controls";
+	}
+	header { display: flex; align-items: baseline; gap: 14px; }
+	h1 { font-size: 1.3rem; min-width: 15em; }
+	header p { margin: 0; font-size: 0.82rem; }
+	.controls { justify-content: center; }
+	.pad { grid-template-columns: repeat(3, 58px); }
+}
